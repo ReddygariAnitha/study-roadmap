@@ -1,0 +1,314 @@
+/* ========== 1. Variables (light theme) ========== */
+:root {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --text: #1c2233;
+  --muted: #4a5268;
+  --accent: #3b3fc4;
+  --line: #c6cbe0;
+  --done: #17663a;
+  --now: #8a4b00;
+  --radius: 0.75rem;
+  --space: 1rem;
+  --rail: 2rem; /* room for the mobile timeline */
+}
+
+/* ========== 2. Dark theme ========== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #10131c;
+    --surface: #1a1f2d;
+    --text: #e8ebf5;
+    --muted: #b3bacf;
+    --accent: #a5adff;
+    --line: #3a425a;
+    --done: #7ee2a8;
+    --now: #ffc56e;
+  }
+}
+
+/* ========== 3. Base (mobile first) ========== */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.75rem, 6vw, 2.75rem); line-height: 1.2; }
+h2 { font-size: 1.15rem; line-height: 1.3; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus {
+  left: var(--space);
+  top: var(--space);
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  color: var(--accent);
+}
+
+/* ========== 4. Overall layout (grid) ========== */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--space) 3rem;
+}
+
+.hero { text-align: center; }
+.eyebrow { color: var(--accent); font-weight: 700; }
+.dates { color: var(--muted); }
+
+.info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space);
+}
+
+.box, .phase {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space);
+}
+
+.box h2 { margin-bottom: 0.5rem; }
+.habits { list-style: disc; padding-left: 1.25rem; }
+.legend { display: grid; gap: 0.4rem; }
+.legend li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.legend .badge { min-width: 7rem; text-align: center; }
+.hint { margin-top: 0.75rem; color: var(--muted); font-size: 0.9rem; }
+
+/* ========== 5. Status colours ========== */
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.6rem;
+  border: 2px solid currentColor;
+  border-radius: 99rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.status-done, .badge-done { --status: var(--done); }
+.status-now, .badge-now { --status: var(--now); }
+.status-next, .badge-next { --status: var(--accent); }
+.status-later, .badge-later { --status: var(--muted); }
+.badge { color: var(--status); }
+.badge-later, .status-later .badge { border-style: dashed; }
+
+/* ========== 6. Timeline: vertical on mobile ========== */
+.timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  padding-left: var(--rail);
+}
+
+/* the long line */
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.5rem;
+  width: 3px;
+  background: var(--line);
+}
+
+.phase {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  border-top: 4px solid var(--status);
+}
+
+/* the dot on the line */
+.phase::before {
+  content: "";
+  position: absolute;
+  top: 1.25rem;
+  left: calc(1.5px - var(--rail));
+  z-index: 1;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--status);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+
+/* the short connector from dot to card */
+.phase::after {
+  content: "";
+  position: absolute;
+  top: calc(1.75rem - 1px);
+  right: 100%;
+  width: calc(var(--rail) - 1rem);
+  height: 3px;
+  background: var(--line);
+}
+
+/* ========== 7. Inside a card (flexbox) ========== */
+summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker { display: none; }
+summary h2::after { content: " +"; color: var(--accent); }
+details[open] summary h2::after { content: " −"; }
+
+.meta { color: var(--muted); font-size: 0.9rem; }
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.tasks { display: flex; flex-direction: column; gap: 0.25rem; }
+.tasks li { display: flex; align-items: flex-start; gap: 0.6rem; }
+
+input[type="checkbox"] {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--accent);
+}
+
+label { flex: 1; cursor: pointer; }
+
+/* checkbox hack: style the label that follows a ticked box */
+input:checked + label {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.project {
+  padding: 0.6rem 0.75rem;
+  border-left: 4px solid var(--accent);
+  background: var(--bg);
+}
+.search { color: var(--muted); font-size: 0.9rem; }
+
+/* ========== 8. Progress bar ========== */
+.progress { display: flex; align-items: center; gap: 0.6rem; }
+
+.bar {
+  flex: 1;
+  height: 0.6rem;
+  overflow: hidden;
+  border: 1px solid var(--muted);
+  border-radius: 99rem;
+}
+.bar::before {
+  content: "";
+  display: block;
+  width: calc(var(--progress) * 1%);
+  height: 100%;
+  background: var(--accent);
+}
+
+/* prints the number stored in --progress */
+.percent { font-size: 0.85rem; font-weight: 700; }
+.percent::after {
+  counter-reset: value var(--progress);
+  content: counter(value) "% done";
+}
+
+/* ========== 9. Desktop: alternating timeline ========== */
+@media (min-width: 992px) {
+  .timeline {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4rem;
+    padding-left: 0;
+  }
+  .timeline::before { left: calc(50% - 1.5px); }
+
+  /* one card per row, so the cards zig-zag */
+  .phase:nth-child(1) { grid-row: 1; }
+  .phase:nth-child(2) { grid-row: 2; }
+  .phase:nth-child(3) { grid-row: 3; }
+  .phase:nth-child(4) { grid-row: 4; }
+  .phase:nth-child(5) { grid-row: 5; }
+  .phase:nth-child(6) { grid-row: 6; }
+
+  .phase:nth-child(odd) { grid-column: 1; }
+  .phase:nth-child(even) { grid-column: 2; }
+
+  .phase::after { width: 1.5rem; }
+  .phase:nth-child(odd)::before { left: calc(100% + 1.5rem); }
+  .phase:nth-child(odd)::after { right: auto; left: 100%; }
+  .phase:nth-child(even)::before { left: -2.5rem; }
+}
+
+/* ========== 10. Print: one A4 page ========== */
+@page { size: A4 portrait; margin: 8mm; }
+
+@media print {
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --text: #000000;
+    --muted: #333333;
+    --accent: #24279a;
+    --line: #999999;
+    --done: #17663a;
+    --now: #8a4b00;
+    --space: 2.5mm;
+  }
+
+  body { font-size: 8pt; line-height: 1.3; }
+  h1 { font-size: 16pt; }
+  h2 { font-size: 9.5pt; }
+
+  .page { gap: 3mm; max-width: none; padding: 0; }
+  .info { grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .hint, .skip-link, .timeline::before, .phase::before, .phase::after { display: none; }
+
+  .timeline {
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+    padding: 0;
+  }
+  .phase:nth-child(n) { grid-column: auto; grid-row: auto; }
+  .phase { gap: 1.5mm; break-inside: avoid; }
+
+  /* show collapsed phases too */
+  details::details-content {
+    display: block;
+    content-visibility: visible;
+  }
+
+  summary { gap: 0.5mm; }
+  summary h2::after, details[open] summary h2::after { content: none; }
+  .body { gap: 1.5mm; margin-top: 1.5mm; }
+  .tasks { gap: 0; }
+  .meta, .search, .badge, .percent { font-size: 7.5pt; }
+  input[type="checkbox"] { width: 3mm; height: 3mm; margin-top: 0.3mm; }
+  .project { padding: 1mm 2mm; }
+
+  /* keep progress bar colours when printing */
+  .bar, .bar::before {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
